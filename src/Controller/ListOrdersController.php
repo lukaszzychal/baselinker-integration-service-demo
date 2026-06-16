@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Entity\Order;
-use App\Repository\OrderRepositoryInterface;
+use App\UseCase\ListOrdersUseCaseInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -14,34 +13,16 @@ use Symfony\Component\Routing\Attribute\Route;
 class ListOrdersController extends AbstractController
 {
     public function __construct(
-        private readonly OrderRepositoryInterface $repository,
+        private readonly ListOrdersUseCaseInterface $useCase,
     ) {
     }
 
     public function __invoke(): JsonResponse
     {
-        $orders = $this->repository->findAll();
+        $orders = $this->useCase->execute();
 
         return new JsonResponse([
-            'orders' => array_map(
-                fn (Order $order) => $this->orderToArray($order),
-                $orders
-            ),
+            'orders' => $orders,
         ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function orderToArray(Order $order): array
-    {
-        return [
-            'id' => $order->id,
-            'external_id' => $order->externalId,
-            'marketplace' => $order->marketplace,
-            'customer_name' => $order->customerName,
-            'total_amount' => $order->totalAmount,
-            'created_at' => $order->createdAt->format(\DateTimeInterface::ATOM),
-        ];
     }
 }
