@@ -26,6 +26,6 @@ class GetOrderController extends AbstractController
             return new JsonResponse(['error' => 'Order not found'], Response::HTTP_NOT_FOUND);
         }
 
-        return new JsonResponse((array) $order);
+        return new JsonResponse($order);
     }
 }
